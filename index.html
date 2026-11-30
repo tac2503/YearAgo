@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <!-- Sin zoom ni desplazamientos accidentales; viewport-fit=cover para usar toda la pantalla -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0a2a">
+  <!-- Permite "Añadir a pantalla de inicio" y abrirlo sin barras del navegador -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="format-detection" content="telephone=no">
+  <title>Nuestro primer año</title>
+  <link rel="icon" type="image/svg+xml" href="assets/img/icon.svg">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div id="app">
+    <canvas id="game" aria-label="Mapa del juego"></canvas>
+
+    <!-- Botones fijos sobre el juego -->
+    <div id="hud" class="hidden">
+      <div class="hud-top">
+        <div class="hud-left"></div>
+        <div class="hud-center">
+          <div id="counter" class="counter" aria-label="Recuerdos encontrados">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.6 7.4L22 12l-7.4 2.6L12 22l-2.6-7.4L2 12l7.4-2.6z"/></svg>
+            <span><span id="counter-num">0</span> / <span id="counter-total">0</span></span>
+          </div>
+        </div>
+        <div class="hud-right">
+          <button id="btn-mute" class="icon-btn" type="button" aria-label="Silenciar">
+            <svg class="icon-enter" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>
+            <svg class="icon-exit" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>
+          </button>
+          <button id="btn-journal" class="icon-btn" type="button" aria-label="Diario de recuerdos">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z"/><path d="M12 6.5v13"/></svg>
+            <span class="badge" aria-hidden="true"></span>
+          </button>
+          <button id="btn-fullscreen" class="icon-btn" type="button" aria-label="Pantalla completa">
+            <svg class="icon-enter" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>
+            <svg class="icon-exit" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Aviso breve (p. ej. "Recuerdo desbloqueado") -->
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+    <!-- Pregunta -->
+    <section id="modal-question" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="question-text">
+      <div class="modal-card question-card scrollable">
+        <div class="question-head">
+          <span class="kicker">✦ Un recuerdo escondido</span>
+          <div id="question-hearts" class="hearts"></div>
+        </div>
+        <h2 id="question-text" class="question-text">¿Recuerdas…?</h2>
+        <div id="question-options" class="question-options"></div>
+        <p id="question-hint" class="question-hint hidden"></p>
+        <p id="question-feedback" class="question-feedback" aria-live="polite"></p>
+        <p id="question-debug" class="question-debug hidden"></p>
+        <button id="btn-later" class="btn btn-ghost" type="button">Ahora no</button>
+      </div>
+    </section>
+
+    <!-- Recompensa (carta, pensamiento, imagen, audio…) -->
+    <section id="modal-reward" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="reward-title">
+      <div class="modal-card reward-card scrollable">
+        <span id="reward-kicker" class="kicker">✦ Recuerdo desbloqueado</span>
+        <h2 id="reward-title" class="reward-title">Recuerdo</h2>
+        <div id="reward-body" class="reward-body"></div>
+        <button id="btn-reward-close" class="btn btn-primary" type="button">Guardar en mi diario</button>
+      </div>
+    </section>
+
+    <!-- Diario de recuerdos -->
+    <section id="modal-journal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="journal-title">
+      <div class="modal-card journal-card">
+        <button id="btn-journal-close" class="modal-close" type="button" aria-label="Cerrar diario">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+        <span class="kicker">✦ Diario de recuerdos</span>
+        <h2 id="journal-title" class="journal-title">Nuestros recuerdos</h2>
+        <p id="journal-count" class="journal-count"></p>
+        <div id="journal-list" class="journal-list scrollable"></div>
+      </div>
+    </section>
+
+    <!-- Carta final -->
+    <section id="modal-final" class="modal modal-final hidden" role="dialog" aria-modal="true" aria-labelledby="final-title">
+      <div class="modal-card final-card scrollable">
+        <p id="final-for" class="final-for"></p>
+        <h2 id="final-title" class="final-title">Feliz primer aniversario</h2>
+        <article id="final-letter" class="reward-letter final-letter"></article>
+        <button id="btn-final-close" class="btn btn-primary" type="button">Volver a la isla ♥</button>
+      </div>
+    </section>
+
+    <!-- Se acabaron los intentos -->
+    <section id="modal-fail" class="modal hidden" role="alertdialog" aria-modal="true" aria-labelledby="fail-title">
+      <div class="modal-card fail-card">
+        <svg class="fail-moon" viewBox="0 0 64 64" aria-hidden="true">
+          <path d="M40 8a24 24 0 1 0 16 38A20 20 0 0 1 40 8z"/>
+          <circle cx="14" cy="14" r="2"/><circle cx="54" cy="18" r="1.5"/><circle cx="50" cy="54" r="2"/>
+        </svg>
+        <h2 id="fail-title">¡Oh, no!</h2>
+        <p id="fail-message" class="fail-message"></p>
+        <button id="btn-restart" class="btn btn-primary" type="button">Volver a empezar</button>
+      </div>
+    </section>
+
+    <!-- Pantalla de inicio -->
+    <section id="screen-intro" class="screen screen-intro">
+      <div class="intro-card">
+        <p id="intro-for" class="intro-for"></p>
+        <h1 id="intro-title">Nuestro primer año</h1>
+        <p id="intro-message" class="intro-message"></p>
+        <button id="btn-start" class="btn btn-primary" type="button">Comenzar</button>
+        <p id="intro-progress" class="intro-progress hidden"></p>
+        <!-- Empezar de nuevo (solo si hay progreso guardado) -->
+        <div id="intro-restart" class="intro-restart hidden">
+          <button id="btn-new-game" class="btn-link" type="button">Empezar de nuevo</button>
+          <div id="restart-confirm" class="restart-confirm hidden">
+            <p>¿Empezar desde cero? Se borrarán los recuerdos encontrados.</p>
+            <div class="restart-actions">
+              <button id="btn-new-game-yes" class="btn btn-primary btn-small" type="button">Sí, empezar de cero</button>
+              <button id="btn-new-game-no" class="btn btn-ghost btn-small" type="button">Cancelar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Error de carga (por ejemplo, un error de sintaxis en content.js) -->
+    <section id="screen-error" class="screen hidden">
+      <div class="intro-card">
+        <h2>Ups…</h2>
+        <p id="error-message" class="intro-message"></p>
+      </div>
+    </section>
+
+    <!-- Partículas sobre el resto de la interfaz -->
+    <canvas id="fx" aria-hidden="true"></canvas>
+    <!-- Fundido a oscuro para las transiciones -->
+    <div id="fade" class="fade hidden" aria-hidden="true"></div>
+  </div>
+
+  <!-- Scripts clásicos (no módulos) para que funcione también con doble clic (file://) -->
+  <script src="js/content.js"></script>
+  <script src="js/util.js"></script>
+  <script src="js/input.js"></script>
+  <script src="js/art.js"></script>
+  <script src="js/world.js"></script>
+  <script src="js/player.js"></script>
+  <script src="js/render.js"></script>
+  <script src="js/fx.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/ambient.js"></script>
+  <script src="js/progress.js"></script>
+  <script src="js/question.js"></script>
+  <script src="js/treasures.js"></script>
+  <script src="js/rewards.js"></script>
+  <script src="js/journal.js"></script>
+  <script src="js/finale.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/debug.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

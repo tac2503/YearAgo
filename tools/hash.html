@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Generador de respuestas ocultas (SHA-256)</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/img/icon.svg">
+  <style>
+    @font-face { font-family: 'Quicksand'; src: url('../assets/fonts/Quicksand-Variable.ttf') format('truetype'); font-weight: 300 700; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; padding: 32px 18px;
+      font-family: 'Quicksand', system-ui, sans-serif; color: #f3eeff;
+      background: radial-gradient(ellipse at top, #221d55, #07071f 70%);
+    }
+    main { max-width: 760px; margin: 0 auto; }
+    h1 { color: #f6d27a; margin: 0 0 6px; }
+    p { color: #bdb5e0; line-height: 1.6; }
+    label { display: block; font-weight: 700; margin: 22px 0 8px; }
+    textarea {
+      width: 100%; min-height: 110px; padding: 14px; border-radius: 14px; font: inherit; font-size: 17px;
+      color: #f3eeff; background: rgba(10, 8, 34, 0.6); border: 1.5px solid rgba(184, 164, 255, 0.4); resize: vertical;
+    }
+    textarea:focus { outline: none; border-color: #f6d27a; }
+    .out {
+      margin-top: 10px; padding: 14px; border-radius: 14px; background: rgba(21, 19, 61, 0.8);
+      border: 1px solid rgba(246, 210, 122, 0.35); font-family: ui-monospace, Consolas, monospace; font-size: 14px;
+      white-space: pre-wrap; word-break: break-all; min-height: 52px;
+    }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
+    td, th { text-align: left; padding: 6px 8px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); vertical-align: top; }
+    th { color: #b8a4ff; }
+    code { color: #7ff3e4; word-break: break-all; }
+    button {
+      margin-top: 12px; min-height: 48px; padding: 0 24px; border: 0; border-radius: 999px; cursor: pointer;
+      font: inherit; font-weight: 700; color: #3b2a10; background: linear-gradient(180deg, #ffe7a6, #f0bf5c);
+    }
+    .ok { color: #f6d27a; margin-left: 10px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Respuestas ocultas</h1>
+    <p>
+      Escribe el texto de la opción correcta. Esta página lo <strong>normaliza</strong> igual que el juego
+      (sin mayúsculas, tildes, signos de puntuación ni espacios extra) y calcula su hash SHA-256.
+      Copia la línea de abajo y pégala como <code>answer</code> en <code>js/content.js</code>.
+      Nada sale de tu computadora: todo se calcula aquí mismo.
+    </p>
+
+    <label for="input">Opción correcta (si aceptas más de una, una por línea)</label>
+    <textarea id="input" placeholder="Dulces sueños"></textarea>
+
+    <table id="table" hidden>
+      <thead><tr><th>Escribiste</th><th>Normalizado</th><th>Hash</th></tr></thead>
+      <tbody></tbody>
+    </table>
+
+    <label for="result">Para pegar en content.js</label>
+    <div id="result" class="out"></div>
+    <button id="copy" type="button">Copiar</button><span id="copied" class="ok" hidden>¡Copiado!</span>
+
+    <p style="margin-top:28px">
+      Para comprobarlo, abre el juego con <code>?debug=1</code>: en cada pregunta verás marcada la opción
+      que coincide con el hash.
+    </p>
+  </main>
+
+  <!-- Reutiliza la misma normalización y SHA-256 del juego -->
+  <script src="../js/util.js"></script>
+  <script>
+    (function () {
+      'use strict';
+      var U = window.YA.util;
+      var input = document.getElementById('input');
+      var result = document.getElementById('result');
+      var table = document.getElementById('table');
+      var tbody = table.querySelector('tbody');
+      var seq = 0;
+
+      function update() {
+        var my = ++seq;
+        var lines = input.value.split('\n').map(function (l) { return l.trim(); }).filter(Boolean);
+        if (!lines.length) { result.textContent = ''; table.hidden = true; return; }
+        Promise.all(lines.map(function (l) {
+          var n = U.normalizeText(l);
+          return U.sha256(n).then(function (h) { return { raw: l, norm: n, hash: h }; });
+        })).then(function (rows) {
+          if (my !== seq) return; // llegó una actualización más nueva
+          tbody.innerHTML = '';
+          rows.forEach(function (r) {
+            var tr = document.createElement('tr');
+            [r.raw, r.norm, r.hash].forEach(function (v, i) {
+              var td = document.createElement('td');
+              if (i === 2) { var c = document.createElement('code'); c.textContent = v; td.appendChild(c); } else td.textContent = v;
+              tr.appendChild(td);
+            });
+            tbody.appendChild(tr);
+          });
+          table.hidden = false;
+          var items = rows.map(function (r) { return '"sha256:' + r.hash + '"'; });
+          result.textContent = 'answer: ' + (items.length === 1 ? items[0] : '[' + items.join(', ') + ']');
+        });
+      }
+
+      input.addEventListener('input', update);
+      document.getElementById('copy').addEventListener('click', function () {
+        var text = result.textContent;
+        if (!text) return;
+        var done = function () {
+          var ok = document.getElementById('copied');
+          ok.hidden = false;
+          setTimeout(function () { ok.hidden = true; }, 1500);
+        };
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(text).then(done, fallback);
+        } else fallback();
+        function fallback() {
+          var range = document.createRange();
+          range.selectNodeContents(result);
+          var sel = window.getSelection();
+          sel.removeAllRanges(); sel.addRange(range);
+          try { document.execCommand('copy'); done(); } catch (e) { /* queda seleccionado para copiar a mano */ }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
