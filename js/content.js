@@ -188,7 +188,7 @@ const GAME_CONTENT = {
         body:
           "Tu cara no salía de mi cabeza.\n\n" +
           "Quedé pensando en ti y lo linda que te veías, y en las ganas que tenía de hablarte. " +
-          "Me empezaste a salir en todo lado y supe que no era casualidad. Tenía que intenarlo, me alegra tanto haberlo hecho.",
+          "Me empezaste a salir en todo lado y supe que no era casualidad. Tenía que intentarlo, me alegra tanto haberlo hecho.",
         signature: "— T"
       }
     }
