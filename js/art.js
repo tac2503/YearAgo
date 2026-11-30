@@ -125,13 +125,15 @@
      casilla. shadow: sombra que se pinta en el suelo. light: luz que emite.
      ====================================================================== */
   const PROPS = {
-    tree:  { w: 32, h: 48, ay: -16, variants: 4, hit: { x: 9, y: 21, w: 14, h: 10 }, shadow: { x: 16, y: 29, rx: 12, ry: 4 } },
-    pine:  { w: 32, h: 52, ay: -20, variants: 3, hit: { x: 9, y: 21, w: 14, h: 10 }, shadow: { x: 16, y: 29, rx: 12, ry: 4 } },
-    rock:  { w: 32, h: 30, ay: 2,   variants: 3, hit: { x: 3, y: 10, w: 26, h: 19 }, shadow: { x: 16, y: 28, rx: 14, ry: 4 } },
-    lamp:  { w: 32, h: 52, ay: -20, variants: 1, hit: { x: 11, y: 23, w: 10, h: 8 },  shadow: { x: 16, y: 30, rx: 6, ry: 2 },
-             light: { x: 16, y: 13, r: 88, color: 'warm', intensity: 0.9 } },
-    bush:  { w: 32, h: 30, ay: 2,   variants: 3, hit: { x: 3, y: 12, w: 26, h: 17 }, shadow: { x: 16, y: 28, rx: 14, ry: 4 } },
-    bench: { w: 32, h: 28, ay: 4,   variants: 1, hit: { x: 1, y: 18, w: 30, h: 12 }, shadow: { x: 16, y: 30, rx: 15, ry: 3 } }
+    tree: { w: 32, h: 48, ay: -16, variants: 4, hit: { x: 9, y: 21, w: 14, h: 10 }, shadow: { x: 16, y: 29, rx: 12, ry: 4 } },
+    pine: { w: 32, h: 52, ay: -20, variants: 3, hit: { x: 9, y: 21, w: 14, h: 10 }, shadow: { x: 16, y: 29, rx: 12, ry: 4 } },
+    rock: { w: 32, h: 30, ay: 2, variants: 3, hit: { x: 3, y: 10, w: 26, h: 19 }, shadow: { x: 16, y: 28, rx: 14, ry: 4 } },
+    lamp: {
+      w: 32, h: 52, ay: -20, variants: 1, hit: { x: 11, y: 23, w: 10, h: 8 }, shadow: { x: 16, y: 30, rx: 6, ry: 2 },
+      light: { x: 16, y: 13, r: 88, color: 'warm', intensity: 0.9 }
+    },
+    bush: { w: 32, h: 30, ay: 2, variants: 3, hit: { x: 3, y: 12, w: 26, h: 17 }, shadow: { x: 16, y: 28, rx: 14, ry: 4 } },
+    bench: { w: 32, h: 28, ay: 4, variants: 1, hit: { x: 1, y: 18, w: 30, h: 12 }, shadow: { x: 16, y: 30, rx: 15, ry: 3 } }
   };
 
   function makeTree(seed) {
@@ -390,7 +392,7 @@
     const hair = col.hair, hairD = shade(col.hair, -0.3), hairL = shade(col.hair, 0.15);
     const skin = col.skin, skinD = shade(col.skin, -0.15);
     const out = col.outfit, outD = shade(col.outfit, -0.28), outL = shade(col.outfit, 0.22);
-    const acc = col.accent, legs = col.legs, shoe = '#1a1424', eye = '#21161f';
+    const acc = col.accent, legs = col.legs, shoe = "#f4f4f6", eye = '#21161f';
     // Rubor y boca se calculan a partir del tono de piel para que se vean naturales
     const blush = mix(col.skin, '#e2607e', 0.45), mouth = mix(col.skin, '#7a2c3a', 0.55);
     const step = frame === 1 ? 1 : frame === 3 ? -1 : 0; // qué pierna va adelante
